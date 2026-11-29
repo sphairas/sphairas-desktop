@@ -19,6 +19,7 @@ import org.thespheres.betula.services.LocalFileProperties;
 import org.thespheres.betula.services.LocalProperties;
 import org.thespheres.betula.adminconfig.ProviderSyncEvent;
 import org.thespheres.betula.ui.util.PlatformUtil;
+import org.thespheres.betula.services.ui.util.dav.URLs;
 
 /**
  *
@@ -40,10 +41,13 @@ public class LocalFilePropertiesProviderImpl implements LocalFileProperties.Prov
     static class FilePropertiesImpl extends LocalFileProperties implements Runnable {
 
         private final Path location;
+//        private final SyncedProviderInstance provider;
 
-        FilePropertiesImpl(String name, Path path, String parent) throws IOException {
+        FilePropertiesImpl(String name, Path path, String parent, SyncedProviderInstance provider) throws IOException {
             super(name, Files.newInputStream(path, StandardOpenOption.CREATE));
             this.location = path;
+//            this.provider = provider;
+            addProperty(URLs.DETECTED_SERVER_VERSION, provider.getServerVersion());
             if (parent != null) {
                 setParent(LocalFileProperties.find(parent));
             }
