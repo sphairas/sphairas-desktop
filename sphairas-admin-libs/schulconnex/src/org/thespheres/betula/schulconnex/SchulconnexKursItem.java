@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.openide.util.Exceptions;
 import org.openide.util.NbBundle;
@@ -64,6 +66,9 @@ public class SchulconnexKursItem extends ImportTargetsItem {
     private UnitId generatedUnitId;
     private DocumentId targetDocBase;
     private Integer baseLevel;
+
+    //Sucht nach alleinstehenden Zahlen 1-9 bzw. I-IX
+    private static final Pattern IDENTIFIER_PATTERN = Pattern.compile("(?<=\\s)(?<token>[1-9]|IX|IV|V?I{1,3})(?=\\s|\\z)", Pattern.UNICODE_CASE | Pattern.CASE_INSENSITIVE);
 
     SchulconnexKursItem(final Gruppendatensatz gds, final List<Gruppendatensatz> gruppen, final SchulconnexImportConfiguration config, final Term current) {
         super(gds.getGruppe().getBezeichnung());
@@ -126,9 +131,7 @@ public class SchulconnexKursItem extends ImportTargetsItem {
         final Integer level = findLevel();
         // UnitId bestimmen, TargetDocumentIdBase bestimmen
         if (Typ.KURSUNTERRICHT.equals(typ)) {
-            //Der Identifier soll später als Kennung (in moin.schule vorhanden) konfiguriert werden können
-            //Muss als Schulconnex-Anbieterattribut bereitgestellt werden.
-            final String kennung = null; //source.getGruppe().get
+            final String kennung = resolveKennung(level);
             generateUnitId(config, source.getGruppe().getBezeichnung(), getSubjectMarker(), level, kennung);
         } else {
             generateUnitId(config, klasse.get(0).getGruppe().getBezeichnung(), null, level, null);
@@ -157,6 +160,30 @@ public class SchulconnexKursItem extends ImportTargetsItem {
                     .ifPresent(this::setSignee);
         }
         addParticipants(getSource(), null, gruppen);
+    }
+
+    //Der Identifier soll später als Kennung (in moin.schule vorhanden) konfiguriert werden können
+    //Muss als Schulconnex-Anbieterattribut bereitgestellt werden.
+    protected String resolveKennung(final Integer level) {
+        String kennung = "I";
+        final Matcher m = IDENTIFIER_PATTERN.matcher(source.getGruppe().getBezeichnung());
+        if (m.find()) {
+            for (int i = m.groupCount(); i >= 1; i--) {
+                final String value = m.group(i);
+                if (value != null) {
+                    try {
+                        //Nicht Jahrgang oder Stufe als Identifier verwenden
+                        if (level != null && Objects.equals(level, Integer.valueOf(value))) {
+                            continue;
+                        }
+                    } catch (NumberFormatException e) {
+                    }
+                    kennung = value;
+                    break;
+                }
+            }
+        }
+        return kennung;
     }
 
     @NbBundle.Messages({"SchulconnexKursItem.initialize.warning.no.level=Für die Schulconnex-Klasse \"{0}\" mit den Schulconnex-Jahrgangsstufen \"{1}\" kann keine eindeutige Stufe bestimmt werden."})
