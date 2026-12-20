@@ -122,7 +122,7 @@ public class NameParser {
     }
 
     public UnitId findUnitId(String resolvedName, Marker subject, int referenzjahr, int levelToCheck, final String identifier) {
-        return findUnitIdImpl(resolvedName, subject, referenzjahr, (Integer) levelToCheck, null);
+        return findUnitIdImpl(resolvedName, subject, referenzjahr, (Integer) levelToCheck, identifier);
     }
 
     private UnitId findUnitIdImpl(final String resolvedName, final Marker subject, final int referenzjahr, final Integer checkLevel, final String identifier) {
