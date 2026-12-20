@@ -160,6 +160,7 @@ public class SyncedProviderInstance {
             if (version != null) {
                 this.serverVersion = version;
             }
+            PlatformUtil.getCodeNameBaseLogger(SyncedProviderInstance.class).log(Level.INFO, () -> "Server version detected: " + version);
         } catch (IOException ex) {
             PlatformUtil.getCodeNameBaseLogger(SyncedProviderInstance.class).log(Level.SEVERE, ex.getLocalizedMessage(), ex);
         }
