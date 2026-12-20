@@ -157,8 +157,9 @@ public class NameParser {
                     if (identifier == null) {
                         final String raw = StringUtils.trimToNull(name.substring(m.end()));
                         //Remove any leading periods (.) or hyphens (-) from the beginning of the raw string,
-                        //then replace any sequence of whitespace characters with a single underscore
-                        ident = StringUtils.removePattern(raw, "\\A[\\.\\-]*").replaceAll("\\s+", "_");
+                        //REMOVED (break previous contract) then replace any sequence of whitespace characters with a single underscore
+                        //also adapt pattern in org.thespheres.betula.services.implementation.naming.Naming
+                        ident = StringUtils.removePattern(raw, "\\A[\\.\\-]*"); //.replaceAll("\\s+", "_");
                     } else {
                         ident = identifier;
                     }
@@ -169,8 +170,9 @@ public class NameParser {
                 final String ident;
                 if (identifier == null) {
                     //Remove any periods (.) or hyphens (-) from the name string,
-                    //then replace any sequence of whitespace characters with a single underscore
-                    ident = StringUtils.removePattern(name, "[\\.\\-]*").replaceAll("\\s+", "_");
+                    //REMOVED (break previous contract) then replace any sequence of whitespace characters with a single underscore
+                    //also adapt pattern in org.thespheres.betula.services.implementation.naming.Naming
+                    ident = StringUtils.removePattern(name, "[\\.\\-]*"); //.replaceAll("\\s+", "_");
                 } else {
                     ident = identifier;
                 }
