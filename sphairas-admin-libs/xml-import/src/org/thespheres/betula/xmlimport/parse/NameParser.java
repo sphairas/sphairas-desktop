@@ -172,6 +172,7 @@ public class NameParser {
                     //Remove any periods (.) or hyphens (-) from the name string,
                     //REMOVED (break previous contract) then replace any sequence of whitespace characters with a single underscore
                     //also adapt pattern in org.thespheres.betula.services.implementation.naming.Naming
+                    //REMOVE the removal pattern - it breaks the previous contract, check against dev, should be "ident = name", or add the \\A flag
                     ident = StringUtils.removePattern(name, "[\\.\\-]*"); //.replaceAll("\\s+", "_");
                 } else {
                     ident = identifier;

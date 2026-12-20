@@ -28,6 +28,8 @@ import org.thespheres.betula.services.scheme.spi.TermSchedule;
  * @author boris.heithecker
  */
 public abstract class Naming {
+    //TODO: Double-escaped \d in the -jg group: (-jg(\\\\da?|10))? compiles to \\da?, which matches the literal characters \d followed by an optional a (or 10) — not digits like -jg10 or -jg8.
+    //Pattern should allow identifiers with numerical and underscores, Pattern.compile("\\w", Pattern.UNICODE_CHARACTER_CLASS), \p{Alnum} oder \w
 
     public static final String HINT_NURSTUFE = "naming.only.level";
     public static final String HINT_OHNE_FACH = "naming.no.subject";
