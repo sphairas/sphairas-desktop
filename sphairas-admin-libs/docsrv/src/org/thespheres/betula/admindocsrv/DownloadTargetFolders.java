@@ -114,7 +114,7 @@ public class DownloadTargetFolders {
         return ret;
     }
 
-    public List<Path> forOwner(final String owner) throws IOException {
+    public synchronized List<Path> forOwner(final String owner) throws IOException {
         final List<String> files = map.forOwner(owner);
         return files.stream()
                 .map(archives::resolve)
@@ -190,7 +190,10 @@ public class DownloadTargetFolders {
 
     void removed(final String file) {
         rp.post(() -> {
-            final boolean changed = map.remove(file);
+            final boolean changed;
+            synchronized (DownloadTargetFolders.this) {
+                changed = map.remove(file);
+            }
             if (changed) {
                 writeMap.schedule(WAIT_TIME);
                 cSupport.fireChange();
