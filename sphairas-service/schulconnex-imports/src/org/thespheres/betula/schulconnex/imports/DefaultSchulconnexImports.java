@@ -3,14 +3,15 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package org.thespheres.betula.imports.implementation;
+package org.thespheres.betula.schulconnex.imports;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
-import java.util.stream.Collectors;
+import org.thespheres.betula.imports.implementation.DefaultConfigurableImports;
+import org.thespheres.betula.imports.implementation.XmlTargetProcessorHintsSettings;
 import org.thespheres.betula.schulconnex.Schulconnex;
 import org.thespheres.betula.services.LocalFileProperties;
 import org.thespheres.betula.xmlimport.model.XmlTargetImportSettings;

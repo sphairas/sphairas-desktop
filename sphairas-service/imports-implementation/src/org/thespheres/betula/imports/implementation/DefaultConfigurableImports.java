@@ -76,7 +76,7 @@ public class DefaultConfigurableImports {
         return ret;
     }
 
-    static XmlTargetImportSettings loadSettings(final URL base) throws IOException {
+    public static XmlTargetImportSettings loadSettings(final URL base) throws IOException {
         final URL file = new URL(base, "defaultGrades.xml");
         try (final InputStream is = file.openStream()) {
             return (XmlTargetImportSettings) DefaultConfigurableImports.TARGETS_SETTINGS_JAXB.createUnmarshaller().unmarshal(is);
@@ -85,7 +85,7 @@ public class DefaultConfigurableImports {
         }
     }
 
-    static Properties loadCommonProperties(final URL base) throws IOException {
+    public static Properties loadCommonProperties(final URL base) throws IOException {
         final URL file = new URL(base, "common-import.properties");
         final Properties sprops = new Properties();
         try (final InputStream is = file.openStream()) {
@@ -94,7 +94,7 @@ public class DefaultConfigurableImports {
         return sprops;
     }
 
-    static XmlTargetProcessorHintsSettings loadHints(final URL base) throws IOException {
+    public static XmlTargetProcessorHintsSettings loadHints(final URL base) throws IOException {
         final URL file = new URL(base, "processorHints.xml");
         try (final InputStream is = file.openStream()) {
             return (XmlTargetProcessorHintsSettings) DefaultConfigurableImports.PROCESSOR_HINTS_JAXB.createUnmarshaller().unmarshal(is);
@@ -103,7 +103,7 @@ public class DefaultConfigurableImports {
         }
     }
 
-    static Properties loadProductProperties(final URL base, final String productFile) throws IOException {
+    public static Properties loadProductProperties(final URL base, final String productFile) throws IOException {
         final URL file = new URL(base, productFile);
         final Properties sprops = new Properties();
         final URLConnection conn;
@@ -118,7 +118,7 @@ public class DefaultConfigurableImports {
         return sprops;
     }
 
-    static ImportScripts loadImportScripts(final String provider, final Product product, final Map<String, String> config, final URL base, final String file) throws IOException {
+    public static ImportScripts loadImportScripts(final String provider, final Product product, final Map<String, String> config, final URL base, final String file) throws IOException {
         final URL url = new URL(base, file);
         final URLConnection conn = url.openConnection();
         try (final InputStream is = conn.getInputStream()) {
