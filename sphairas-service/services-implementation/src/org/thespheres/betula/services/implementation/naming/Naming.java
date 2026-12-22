@@ -28,15 +28,14 @@ import org.thespheres.betula.services.scheme.spi.TermSchedule;
  * @author boris.heithecker
  */
 public abstract class Naming {
-    //TODO: Double-escaped \d in the -jg group: (-jg(\\\\da?|10))? compiles to \\da?, which matches the literal characters \d followed by an optional a (or 10) — not digits like -jg10 or -jg8.
-    //Pattern should allow identifiers with numerical and underscores, Pattern.compile("\\w", Pattern.UNICODE_CHARACTER_CLASS), \p{Alnum} oder \w
 
     public static final String HINT_NURSTUFE = "naming.only.level";
     public static final String HINT_OHNE_FACH = "naming.no.subject";
     public static final String KLASSE_OHNE_SCHULJAHRESANGABE = "klasse.ohne.schuljahresangabe";
     protected static final Pattern AG_PATTERN = Pattern.compile("([äöüß\\p{Alpha}]+-)?ag-[äöüß\\p{Alpha}]+", 0);
     //    private static final Pattern PATTERN = Pattern.compile("([äöüß\\p{Alpha}]+-)?(abitur|([äöüß\\p{Alpha}]+-(abitur)?))(1|2)\\d\\d\\d-(jg(\\\\da?|10)-)?[äöüß\\p{Alpha}\\d]+(-[äöüß\\p{Alpha}\\d]+)*", 0);
-    protected static final Pattern PATTERN = Pattern.compile("([äöüß\\p{Alpha}]+-)?(abitur|((?!\\.)[äöüß\\.\\p{Alpha}]+(?<!\\.)-(abitur)?))(1|2)\\d\\d\\d(-jg(\\\\da?|10))?(-[äöüß\\p{Alpha}\\d]+(-[äöüß\\p{Alpha}\\d]+)*)?", 0);
+//  protected static final Pattern PATTERN = Pattern.compile("([äöüß\\p{Alpha}]+-)?(abitur|((?!\\.)[äöüß\\.\\p{Alpha}]+(?<!\\.)-(abitur)?))(1|2)\\d\\d\\d(-jg(\\da?|10))?(-[äöüß\\p{Alnum}\\d]+(-[äöüß\\p{Alnum}\\d]+)*)?", 0);
+    protected static final Pattern PATTERN = Pattern.compile("(?:[a-zäöüß]+-)?(?:abitur(?:1|2)\\d{3}|[a-zäöüß]+(?:\\.[a-zäöüß]+)*-(?:abitur)?(?:1|2)\\d{3})(?:-jg(?:10|\\da?))?(?:-[a-z0-9äöüß]+)*");
     public static final String FACH_KURZ = "fach.kurz";
     public static final String SUFFIX = "suffix";
     public static final String STUFE = "stufe";
