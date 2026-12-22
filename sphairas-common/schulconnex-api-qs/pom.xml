@@ -15,7 +15,12 @@
         <dependency>
             <groupId>de.schulconnex</groupId>
             <artifactId>api.qs</artifactId>
-            <version>1.0.0</version>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-jdk14</artifactId>
+            <version>1.7.36</version>
         </dependency>
     </dependencies>
 </project>
