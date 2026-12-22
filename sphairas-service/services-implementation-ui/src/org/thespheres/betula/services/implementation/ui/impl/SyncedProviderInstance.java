@@ -5,6 +5,7 @@
  */
 package org.thespheres.betula.services.implementation.ui.impl;
 
+import org.thespheres.betula.services.implementation.ui.SynchronizedProviderInstance;
 import com.google.common.eventbus.AsyncEventBus;
 import com.google.common.eventbus.EventBus;
 import java.io.IOException;
@@ -56,7 +57,7 @@ import org.thespheres.betula.ui.util.PlatformUtil;
  *
  * @author boris.heithecker
  */
-public class SyncedProviderInstance {
+public class SyncedProviderInstance implements SynchronizedProviderInstance {
 
     public static final int DEFAULT_JMS_PORT = 7781;
     public static final String JMS_PORT_PROP = "jms.port";
@@ -233,14 +234,17 @@ public class SyncedProviderInstance {
         return HttpUtilities.get(web, legacy, null, ignoreNotFound);
     }
 
+    @Override
     public String getProvider() {
         return provider;
     }
 
+    @Override
     public String getServerVersion() {
         return serverVersion;
     }
 
+    @Override
     public Path getBaseDir() {
         return baseDir;
     }
@@ -266,6 +270,7 @@ public class SyncedProviderInstance {
         updater.setLastModified(resource, lm);
     }
 
+    @Override
     public LocalFileProperties findLocalFileProperties() {
         synchronized (properties) {
 //            updater();
@@ -300,6 +305,7 @@ public class SyncedProviderInstance {
                 .collect(Collectors.toList());
     }
 
+    @Override
     public <W extends WebProvider> W findWebProvider(final Class<W> subType) {
         if (URLs.serverVersionAtLeast(serverVersion, "2")) {
             if (subType.isAssignableFrom(AdminRESTProvider.class)) {
