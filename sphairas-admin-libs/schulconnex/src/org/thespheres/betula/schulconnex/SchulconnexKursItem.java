@@ -107,7 +107,7 @@ public class SchulconnexKursItem extends ImportTargetsItem {
 
         // Subjects bestimmen
         final Marker[] subjects = source.getGruppe().getFaecher().stream()
-                .map(f -> f.getCode())
+                .map(f -> f.getKennung())
                 .map(c -> {
                     return Arrays.stream(config.getSubjectMarkerConventions())
                             .flatMap(mc -> Arrays.stream(mc.getAllMarkers()))
