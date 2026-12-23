@@ -7,6 +7,8 @@ package org.thespheres.betula.document.util;
 
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import org.thespheres.betula.Identity;
@@ -26,6 +28,8 @@ public final class Identities {
     public static final int VERSION_MAX_LENGTH = 32;
     public static final int AUTHORITY_MAX_LENGTH = 64;
     public static final int CONVENTION_MAX_LENGTH = 64;
+
+    private static final ThreadLocal<Boolean> lenient = ThreadLocal.withInitial(() -> false);
 
     private Identities() {
     }
@@ -69,6 +73,18 @@ public final class Identities {
         return AUTHORITYPATTERN.matcher(value).matches();
     }
 
+    public static CloseLenient lenient() {
+        boolean previous = lenient.get();
+        lenient.set(true);
+        return () -> {
+            if (previous) {
+                lenient.set(true);
+            } else {
+                lenient.remove();
+            }
+        };
+    }
+
     public static <I extends Identity<?>> I resolve(final String value, final ParsedIdentityConverter<I> create, final String defaultAuthority, final String defaultVersion) {
         if (StringUtils.isBlank(value)) {
             return null;
@@ -88,7 +104,11 @@ public final class Identities {
                 idPart = parts[0];
                 authority = parts[1];
                 if (!isValidAuthority(authority)) {
-                    throw new IllegalArgumentException("String " + authority + " is not a valid authority.");
+                    if (lenient.get()) {
+                        Logger.getLogger(Identities.class.getName()).log(Level.WARNING, "Resolving invalid authority leniently: {0}", authority);
+                    } else {
+                        throw new IllegalArgumentException("String " + authority + " is not a valid authority.");
+                    }
                 }
                 break;
             default:
@@ -105,7 +125,11 @@ public final class Identities {
                 throw new IllegalArgumentException("Identity id can have only one " + Identity.VERSION_DELIMITER + " (version delimiter) character.");
         }
         if (!isValidStringId(id)) {
-            throw new IllegalArgumentException("String " + id + " is not a valid id.");
+            if (lenient.get()) {
+                Logger.getLogger(Identities.class.getName()).log(Level.WARNING, "Resolving invalid id string leniently: {0}", authority);
+            } else {
+                throw new IllegalArgumentException("String " + id + " is not a valid id.");
+            }
         }
         final String version;
         if (idParts.length == 2) {
@@ -114,7 +138,11 @@ public final class Identities {
                 throw new IllegalArgumentException("Untrimmed input \"" + version + "\"");
             }
             if (!isValidVersion(version)) {
-                throw new IllegalArgumentException("String " + version + " is not a valid version.");
+                if (lenient.get()) {
+                    Logger.getLogger(Identities.class.getName()).log(Level.WARNING, "Resolving invalid version leniently: {0}", authority);
+                } else {
+                    throw new IllegalArgumentException("String " + version + " is not a valid version.");
+                }
             }
         } else {
             version = defaultVersion;
@@ -140,4 +168,9 @@ public final class Identities {
         }
     }
 
+    public interface CloseLenient extends AutoCloseable {
+
+        @Override
+        void close();
+    }
 }
