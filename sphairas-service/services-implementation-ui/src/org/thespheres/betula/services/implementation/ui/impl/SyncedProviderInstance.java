@@ -5,6 +5,7 @@
  */
 package org.thespheres.betula.services.implementation.ui.impl;
 
+import com.google.common.collect.Sets;
 import org.thespheres.betula.services.implementation.ui.SynchronizedProviderInstance;
 import com.google.common.eventbus.AsyncEventBus;
 import com.google.common.eventbus.EventBus;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.logging.Level;
@@ -86,6 +88,7 @@ public class SyncedProviderInstance implements SynchronizedProviderInstance {
     }
 
     static void ensureInitialized() {
+        final Set<String> disabled = Sets.newHashSet(System.getProperty("providers.disabled", "").split(","));
         synchronized (INSTANCES) {
             if (!initialized) {
                 final Path base = ServiceConstants.providerConfigBase();
@@ -102,9 +105,11 @@ public class SyncedProviderInstance implements SynchronizedProviderInstance {
                             final List<String> l = Files.readAllLines(pPath, StandardCharsets.UTF_8);
                             String name;
                             if (l.size() == 1 && (name = StringUtils.trimToNull(l.get(0))) != null) {
-                                if (!name.startsWith("#")) {
+                                if (!name.startsWith("#") && !disabled.contains(name)) {
                                     SyncedProviderInstance.add(name, p, false);
                                     PlatformUtil.getCodeNameBaseLogger(LocalFilePropertiesProviderImpl.class).log(Level.CONFIG, "Registered provider {0}", name);
+                                } else {
+                                    PlatformUtil.getCodeNameBaseLogger(LocalFilePropertiesProviderImpl.class).log(Level.CONFIG, "Skipped provider {0}", name);
                                 }
                             }
                         }
