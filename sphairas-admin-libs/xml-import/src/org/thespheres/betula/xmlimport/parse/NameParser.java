@@ -22,6 +22,7 @@ import org.thespheres.betula.document.Marker;
 //TODO implement as additional Interface for NamingResolver....
 public class NameParser {
 
+    public static final Pattern TARGET_ID_PATTERN = Pattern.compile("(?:[a-z0-9äöüß])+(?:\\-[a-z0-9äöüß]+)*");
     private final static Pattern STUFE_MATCHER = Pattern.compile("\\A\\d+");
     private final String authority;
     private final String firstElement;
@@ -125,7 +126,11 @@ public class NameParser {
         return findUnitIdImpl(resolvedName, subject, referenzjahr, (Integer) levelToCheck, identifier);
     }
 
-    private UnitId findUnitIdImpl(final String resolvedName, final Marker subject, final int referenzjahr, final Integer checkLevel, final String identifier) {
+    private UnitId findUnitIdImpl(final String resolvedName, final Marker subject, final int referenzjahr, final Integer checkLevel, final String targetId) {
+        final String identifier = StringUtils.trimToNull(targetId);
+        if (identifier != null && !TARGET_ID_PATTERN.matcher(identifier.toLowerCase()).matches()) {
+            throw new IllegalArgumentException("TargetId does not match the required pattern: " + targetId);
+        }
         final String name = StringUtils.trimToEmpty(resolvedName);
         if (importScripts != null) {
             final String suid = importScripts.parseUnitName(resolvedName, subject, referenzjahr, checkLevel);
@@ -157,9 +162,7 @@ public class NameParser {
                     if (identifier == null) {
                         final String raw = StringUtils.trimToNull(name.substring(m.end()));
                         //Remove any leading periods (.) or hyphens (-) from the beginning of the raw string,
-                        //REMOVED (break previous contract) then replace any sequence of whitespace characters with a single underscore
-                        //also adapt pattern in org.thespheres.betula.services.implementation.naming.Naming
-                        ident = StringUtils.removePattern(raw, "\\A[\\.\\-]*"); //.replaceAll("\\s+", "_");
+                        ident = StringUtils.removePattern(raw, "\\A[\\.\\-]*");
                     } else {
                         ident = identifier;
                     }
@@ -169,11 +172,8 @@ public class NameParser {
                 final int stufe = checkLevel;
                 final String ident;
                 if (identifier == null) {
-                    //Remove any periods (.) or hyphens (-) from the name string,
-                    //REMOVED (break previous contract) then replace any sequence of whitespace characters with a single underscore
-                    //also adapt pattern in org.thespheres.betula.services.implementation.naming.Naming
-                    //REMOVE the removal pattern - it breaks the previous contract, check against dev, should be "ident = name", or add the \\A flag
-                    ident = StringUtils.removePattern(name, "[\\.\\-]*"); //.replaceAll("\\s+", "_");
+                    //Remove any leading periods (.) or hyphens (-) from the beginning of the raw string,
+                    ident = StringUtils.removePattern(name, "\\A[\\.\\-]*"); //.replaceAll("\\s+", "_");
                 } else {
                     ident = identifier;
                 }
