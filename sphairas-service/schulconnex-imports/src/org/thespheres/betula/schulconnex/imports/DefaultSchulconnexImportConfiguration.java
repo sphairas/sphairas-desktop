@@ -6,7 +6,6 @@
 package org.thespheres.betula.schulconnex.imports;
 
 import java.util.Map;
-import org.thespheres.betula.*;
 import org.thespheres.betula.imports.implementation.DefaultConfigurableImportTarget;
 import org.thespheres.betula.imports.implementation.XmlTargetProcessorHintsSettings;
 import org.thespheres.betula.schulconnex.SchulconnexImportConfiguration;
@@ -41,7 +40,11 @@ public class DefaultSchulconnexImportConfiguration extends DefaultConfigurableIm
 
     @Override
     public String getSchulconnexClientSecret() {
-        return System.getProperty(SchulconnexImportConfiguration.SCHULCONNEX_CLIENTSECRET);
+        String secret = System.getProperty(SchulconnexImportConfiguration.SCHULCONNEX_CLIENTSECRET);
+        if (secret == null) {
+            secret = System.getProperty(SchulconnexImportConfiguration.SCHULCONNEX_CLIENTSECRET + "." + getProvider());
+        }
+        return secret;
     }
 
     @Override
