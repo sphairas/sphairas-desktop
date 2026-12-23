@@ -74,7 +74,7 @@ public class SchulconnexImportData<T extends ImportItem> extends DefaultImportWi
     @SuppressWarnings("unchecked")
     private void loadPrimaryUnits(final SchulconnexQSApi api) throws ApiException {
         final Term current = getProperty(AbstractImportAction.TERM, Term.class);
-        final List<Gruppendatensatz> gruppen = api.searchGruppen(null, null, null, null, null, null, null, null);
+        final List<Gruppendatensatz> gruppen = api.searchGruppen(null, null, null, null, null, null, null);
         final List<Personendatensatz> personsForPrimaryUnit = api.searchPersons(null, null, null, null);
         putProperty(SCHULCONNEX_GRUPPEN_DATA, gruppen);
         putProperty(SCHULCONNEX_PERSONEN_DATA, personsForPrimaryUnit);
