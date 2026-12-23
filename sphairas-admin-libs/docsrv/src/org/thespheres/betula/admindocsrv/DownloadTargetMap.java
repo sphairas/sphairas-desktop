@@ -31,10 +31,6 @@ public class DownloadTargetMap {
     @XmlElement(name = "file")
     private final List<Item> items = new ArrayList<>();
 
-    public List<Item> getItems() {
-        return items;
-    }
-
     Item find(final String fileName) {
         return items.stream()
                 .filter(i -> Objects.equals(i.getFile(), fileName))
