@@ -126,7 +126,7 @@ public final class Identities {
         }
         if (!isValidStringId(id)) {
             if (lenient.get()) {
-                Logger.getLogger(Identities.class.getName()).log(Level.WARNING, "Resolving invalid id string leniently: {0}", authority);
+                Logger.getLogger(Identities.class.getName()).log(Level.WARNING, "Resolving invalid id string leniently: {0}", id);
             } else {
                 throw new IllegalArgumentException("String " + id + " is not a valid id.");
             }
@@ -139,7 +139,7 @@ public final class Identities {
             }
             if (!isValidVersion(version)) {
                 if (lenient.get()) {
-                    Logger.getLogger(Identities.class.getName()).log(Level.WARNING, "Resolving invalid version leniently: {0}", authority);
+                    Logger.getLogger(Identities.class.getName()).log(Level.WARNING, "Resolving invalid version leniently: {0}", version);
                 } else {
                     throw new IllegalArgumentException("String " + version + " is not a valid version.");
                 }
