@@ -34,13 +34,13 @@ public class AliasSelectorKeyManger extends X509ExtendedKeyManager implements X5
 
     @Override
     public String chooseEngineClientAlias(String[] keyTypes, Principal[] issuers, SSLEngine engine) {
-        if (alias == null || original instanceof X509ExtendedKeyManager) {
+        if (alias != null) {
+            return keyTypes != null ? findForAlias(keyTypes, issuers) : null;
+        }
+        if (original instanceof X509ExtendedKeyManager) {
             return ((X509ExtendedKeyManager) original).chooseEngineClientAlias(keyTypes, issuers, engine);
         }
-        if (keyTypes == null || alias == null) {
-            return null;
-        }
-        return findForAlias(keyTypes, issuers);
+        return original.chooseClientAlias(keyTypes, issuers, null);
     }
 
     @Override
