@@ -27,6 +27,7 @@ import org.openide.windows.IOColorLines;
 import org.openide.windows.InputOutput;
 import org.thespheres.betula.StudentId;
 import org.thespheres.betula.UnitId;
+import org.thespheres.betula.assess.GradeFactory;
 import org.thespheres.betula.document.DocumentId;
 import org.thespheres.betula.document.Marker;
 import org.thespheres.betula.document.MarkerFactory;
@@ -56,6 +57,7 @@ public class SchulconnexKursItem extends ImportTargetsItem {
     public enum Typ {
         KLASSENUNTERRICHT, KURSUNTERRICHT
     }
+    static final String CONVENTION_OBERSTUFE = "de.notensystem.os";
     static final List<String> ROLLEN = List.of("Lern");
     static final Marker WPK_NIEDERSACHSEN = MarkerFactory.find("niedersachsen.unterricht.art", "wpk", null);
     private final Gruppendatensatz source;
@@ -126,9 +128,6 @@ public class SchulconnexKursItem extends ImportTargetsItem {
         if (!Marker.isNull(realm)) {
             uniqueMarkers.add(realm);
         }
-        if (config.getAssessmentConventions().length > 0) {
-            setAssessmentConvention(config.getAssessmentConventions()[0]);
-        }
 
         final Integer level = findLevel();
         // UnitId bestimmen, TargetDocumentIdBase bestimmen
@@ -142,6 +141,14 @@ public class SchulconnexKursItem extends ImportTargetsItem {
                 .map(u -> u.hasUnit(getUnitId()))
                 .orElse(Boolean.FALSE);
         updateTargetDocumentIdBase();
+
+        if (config.getAssessmentConventions().length > 0) {
+            if (level != null && level >= 11 && Arrays.stream(config.getAssessmentConventions()).anyMatch(ac -> CONVENTION_OBERSTUFE.equals(ac.getName()))) {
+                setAssessmentConvention(GradeFactory.findConvention(CONVENTION_OBERSTUFE));
+            } else {
+                setAssessmentConvention(config.getAssessmentConventions()[0]);
+            }
+        }
 
         if (baseLevel != null) {
             setDeleteDate(ImportUtil.calculateDeleteDate(level, baseLevel, Month.JULY));
