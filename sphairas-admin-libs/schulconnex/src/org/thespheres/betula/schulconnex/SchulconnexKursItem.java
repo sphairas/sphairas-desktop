@@ -1,5 +1,6 @@
 package org.thespheres.betula.schulconnex;
 
+import de.schulconnex.qs.model.Fach;
 import de.schulconnex.qs.model.Gruppendatensatz;
 import de.schulconnex.qs.model.Gruppenzugehoerigkeit;
 import de.schulconnex.qs.model.Laufzeit;
@@ -107,7 +108,8 @@ public class SchulconnexKursItem extends ImportTargetsItem {
 
         // Subjects bestimmen
         final Marker[] subjects = source.getGruppe().getFaecher().stream()
-                .map(f -> f.getKennung())
+                .map(Fach::getKennung)
+                .map(k -> mapToShortLabel(k))
                 .map(c -> {
                     return Arrays.stream(config.getSubjectMarkerConventions())
                             .flatMap(mc -> Arrays.stream(mc.getAllMarkers()))
@@ -152,7 +154,7 @@ public class SchulconnexKursItem extends ImportTargetsItem {
 
         final String lehr = getSource().getGruppenzugehoerigkeiten().stream()
                 .filter(gz -> gz.getRollen().stream().anyMatch("Lehr"::equalsIgnoreCase))
-                .map(gz -> gz.getKtid())
+                .map(Gruppenzugehoerigkeit::getKtid)
                 .collect(CollectionUtil.singleOrNull());
         if (lehr != null) {
             Signees.get(config.getWebServiceProvider().getInfo().getURL())
@@ -160,6 +162,15 @@ public class SchulconnexKursItem extends ImportTargetsItem {
                     .ifPresent(this::setSignee);
         }
         addParticipants(getSource(), null, gruppen);
+    }
+
+    protected String mapToShortLabel(final String schulconnexKennung) {
+        if ("RK".equalsIgnoreCase(schulconnexKennung)) {
+            return "KR";
+        } else if ("RE".equalsIgnoreCase(schulconnexKennung)) {
+            return "ER";
+        }
+        return schulconnexKennung;
     }
 
     //Der Identifier soll später als Kennung (in moin.schule vorhanden) konfiguriert werden können
